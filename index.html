@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Virtual Science Lab 🔬</title>
+    <style>
+        :root {
+            --primary: #4a00e0;
+            --secondary: #8e2de2;
+            --bg-body: #f0f2f5;
+            --bg-card: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #666;
+            --border-color: #eee;
+            --result-bg: #e8f4fd;
+            --badge-bg: #f3f4f6;
+        }
+
+        [data-theme="dark"] {
+            --primary: #a855f7;
+            --secondary: #c084fc;
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --result-bg: #1e3a8a;
+            --badge-bg: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4a00e0, #8e2de2);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            background: var(--bg-card);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            overflow-x: auto;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        nav button:hover, nav button.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        .lab-section {
+            display: none;
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .lab-section.active {
+            display: block;
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        input, select, textarea, button.action-btn {
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            max-width: 400px;
+            display: block;
+        }
+
+        button.action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 0.8rem 1.5rem;
+        }
+
+        button.action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--result-bg);
+            border-left: 5px solid var(--primary);
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* Badges styling */
+        .badges-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--badge-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            opacity: 0.3;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px dashed var(--text-muted);
+        }
+
+        .badge.unlocked {
+            opacity: 1;
+            border: 1px solid var(--primary);
+            background: var(--result-bg);
+            font-weight: bold;
+        }
+
+        /* Interactive Diagram Elements */
+        .interactive-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .diagram-graphic {
+            flex: 1;
+            min-width: 300px;
+            background: #f8fafc;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        [data-theme="dark"] .diagram-graphic {
+            background: #0f172a;
+        }
+
+        .diagram-labels {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .label-node {
+            padding: 0.5rem;
+            margin: 0.25rem 0;
+            background: var(--badge-bg);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .label-node:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Experiment Beaker Simulation */
+        .experiment-area {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .beaker {
+            width: 150px;
+            height: 180px;
+            border: 5px solid #bdc3c7;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            position: relative;
+            overflow: hidden;
+            background: var(--bg-card);
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: #3498db;
+            transition: all 1s ease;
+        }
+
+        /* Quiz UI */
+        .quiz-option {
+            display: block;
+            background: var(--badge-bg);
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background: #1e293b;
+            color: white;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Virtual Science Lab 🔬</h1>
+        <p>Explore Physics, Chemistry, and Biology Interactively!</p>
+        <button class="theme-toggle" onclick="toggleTheme()">Toggle Dark Mode 🌙</button>
+    </header>
+
+    <nav>
+        <button class="nav-link active" onclick="switchTab('physics', this)">Physics Calc</button>
+        <button class="nav-link" onclick="switchTab('chemistry', this)">Chemistry Helper</button>
+        <button class="nav-link" onclick="switchTab('biology', this)">Bio Diagrams</button>
+        <button class="nav-link" onclick="switchTab('experiments', this)">Experiments</button>
+        <button class="nav-link" onclick="switchTab('quiz', this)">Quiz Time</button>
+        <button class="nav-link" onclick="switchTab('notes', this)">My Notes 📝</button>
+    </nav>
+
+    <main>
+        <div class="badges-container">
+            <div id="badge-physics" class="badge">⚛️ Physics Expert</div>
+            <div id="badge-experiment" class="badge">🧪 Junior Scientist</div>
+            <div id="badge-quiz" class="badge">🏅 Quiz Champion</div>
+        </div>
+
+        <section id="physics" class="lab-section active">
+            <h2>Physics Calculators Suite</h2>
+            <label for="calc-select">Select Calculator:</label>
+            <select id="calc-select" onchange="togglePhysicsCalc()">
+                <option value="force">Force Calculator (F = m × a)</option>
+                <option value="velocity">Velocity Calculator (v = d / t)</option>
+                <option value="ke">Kinetic Energy Calculator (KE = ½mv²)</option>
+                <option value="ohm">Ohm's Law Calculator (V = I × R)</option>
+            </select>
+
+            <div id="calc-inputs" style="margin-top: 1.5rem;"></div>
+            
+            <button class="action-btn" onclick="runPhysicsCalc()">Calculate</button>
+            <div id="physics-result" class="result" style="display:none;"></div>
+        </section>
+
+        <section id="chemistry" class="lab-section">
+            <h2>Chemistry Formula Helper</h2>
+            <p>Select a chemical compound to look up its detailed properties.</p>
+            <select id="compound-select" onchange="lookupChemical()">
+                <option value="">-- Choose a compound --</option>
+                <option value="water">Water</option>
+                <option value="salt">Table Salt</option>
+                <option value="glucose">Glucose</option>
+                <option value="carbon">Carbon Dioxide</option>
+            </select>
+            <div id="chemistry-result" class="result" style="display:none;"></div>
+            
+            <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                <h3>💡 Quick Science Fact</h3>
+                <p id="fact-text" style="font-style: italic; margin: 0.5rem 0;">Click below to learn a fascinating fact!</p>
+                <button class="action-btn" onclick="generateFact()">Generate Science Fact</button>
+            </div>
+        </section>
+
+        <section id="biology" class="lab-section">
+            <h2>Educational Biology Diagrams</h2>
+            <p>Select a structure and hover/click labels to explore key components.</p>
+            <select id="diagram-select" onchange="renderBioDiagram()">
+                <option value="plant">Plant Cell</option>
+                <option value="heart">Human Heart</option>
+            </select>
+            
+            <div class="interactive-diagram">
+                <div class="diagram-graphic" id="diagram-svg-container"></div>
+                <div class="diagram-labels" id="diagram-labels-container"></div>
+            </div>
+        </section>
+
+        <section id="experiments" class="lab-section">
+            <h2>pH Indicator Test Experiment</h2>
+            <p>Simulate testing standard laboratory liquids with pH indicators.</p>
+            
+            <div class="experiment-area">
+                <div>
+                    <label for="liquid-select">Choose Substance:</label>
+                    <select id="liquid-select">
+                        <option value="water">Water (Neutral pH 7)</option>
+                        <option value="acid">Lemon Juice (Acidic pH 2)</option>
+                        <option value="base">Bleach (Alkaline pH 12)</option>
+                    </select>
+                    <button class="action-btn" onclick="runExperiment()" style="margin-top: 1rem;">Pour into Beaker</button>
+                </div>
+
+                <div>
+                    <div class="beaker">
+                        <div id="beaker-liquid" class="liquid"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="experiment-result" class="result" style="margin-top: 1.5rem;">Beaker contains: Air</div>
+        </section>
+
+        <section id="quiz" class="lab-section">
+            <h2>Science Evaluation Quiz</h2>
+            <div id="quiz-ui">
+                <h3 id="quiz-question" style="margin-bottom: 1rem;">Loading Question...</h3>
+                <div id="quiz-options"></div>
+                <button id="quiz-next-btn" class="action-btn" onclick="nextQuestion()" style="display:none; margin-top:1rem;">Next Question</button>
+            </div>
+            <div id="quiz-summary" class="result" style="display:none;"></div>
+        </section>
+
+        <section id="notes" class="lab-section">
+            <h2>📝 My Lab Notebook</h2>
+            <p>Draft your observation logs, calculations, and ideas here. Saved data will remain safe if you close the tab!</p>
+            <textarea id="notepad" rows="10" style="width:100%; max-width:100%; margin: 1rem 0;" placeholder="Type your lab observations here..."></textarea>
+            <div>
+                <button class="action-btn" onclick="saveNotes()">Save Notes</button>
+                <button class="action-btn" onclick="clearNotes()" style="background:#e74c3c;">Clear Notes</button>
+            </div>
+            <div id="notes-feedback" style="margin-top:0.5rem; font-weight:bold; color:var(--primary)"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Ultimate Virtual Science Lab. Designed for educational excellence.</p>
+    </footer>
+
+    <script>
+        // Core Tab System with fixed parameter context mapping
+        function switchTab(sectionId, btn) {
+            document.querySelectorAll('.lab-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(button => button.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // Dark Mode Configuration
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const targetTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', targetTheme);
+        }
+
+        // Badge Engine
+        function unlockBadge(id) {
+            document.getElementById(id).classList.add('unlocked');
+        }
+
+        // Physics Logic Module
+        function togglePhysicsCalc() {
+            const mode = document.getElementById('calc-select').value;
+            const container = document.getElementById('calc-inputs');
+            document.getElementById('physics-result').style.display = "none";
+            
+            let html = '';
+            if (mode === 'force') {
+                html = `
+                    <label>Mass (kg):</label><input type="number" id="p-input1" placeholder="m">
+                    <label>Acceleration (m/s²):</label><input type="number" id="p-input2" placeholder="a">`;
+            } else if (mode === 'velocity') {
+                html = `
+                    <label>Distance (meters):</label><input type="number" id="p-input1" placeholder="d">
+                    <label>Time (seconds):</label><input type="number" id="p-input2" placeholder="t">`;
+            } else if (mode === 'ke') {
+                html = `
+                    <label>Mass (kg):</label><input type="number" id="p-input1" placeholder="m">
+                    <label>Velocity (m/s):</label><input type="number" id="p-input2" placeholder="v">`;
+            } else if (mode === 'ohm') {
+                html = `
+                    <label>Current (Amperes):</label><input type="number" id="p-input1" placeholder="I">
+                    <label>Resistance (Ohms):</label><input type="number" id="p-input2" placeholder="R">`;
+            }
+            container.innerHTML = html;
+        }
+
+        function runPhysicsCalc() {
+            const mode = document.getElementById('calc-select').value;
+            const val1 = parseFloat(document.getElementById('p-input1')?.value);
+            const val2 = parseFloat(document.getElementById('p-input2')?.value);
+            const resBox = document.getElementById('physics-result');
+
+            if (isNaN(val1) || isNaN(val2)) {
+                resBox.style.display = "block";
+                resBox.innerHTML = "⚠️ Please fill all input attributes correctly.";
+                return;
+            }
+
+            let output = "";
+            if (mode === 'force') output = `Force (F) = ${val1 * val2} N`;
+            else if (mode === 'velocity') output = `Velocity (v) = ${(val1 / val2).toFixed(2)} m/s`;
+            else if (mode === 'ke') output = `Kinetic Energy (KE) = ${(0.5 * val1 * Math.pow(val2, 2)).toFixed(2)} Joules`;
+            else if (mode === 'ohm') output = `Voltage (V) = ${val1 * val2} Volts`;
+
+            resBox.style.display = "block";
+            resBox.innerHTML = `<strong>Result:</strong> ${output}`;
+            unlockBadge('badge-physics');
+        }
+
+        // Chemistry Compound Lookup
+        function lookupChemical() {
+            const select = document.getElementById('compound-select').value;
+            const resultDiv = document.getElementById('chemistry-result');
+            if (!select) { resultDiv.style.display = "none"; return; }
+
+            const formulas = {
+                water: { f: "H₂O", i: "Covalently bonded polar molecules forming a universal solvent liquid structure." },
+                salt: { f: "NaCl", i: "Ionic matrix lattice organizing sodium and chlorine elements." },
+                glucose: { f: "C₆H₁₂O₆", i: "Hexose organic sugar building block forming base caloric fuel cells." },
+                carbon: { f: "CO₂", i: "Linear gas product resulting from respiration cycles and combustion engines." }
+            };
+
+            resultDiv.style.display = "block";
+            resultDiv.innerHTML = `<strong>Formula:</strong> ${formulas[select].f}<br><strong>Insight:</strong> ${formulas[select].i}`;
+        }
+
+        // Random Fact Generator Data Matrix
+        const scienceFacts = [
+            "Light travels at an absolute vacuum velocity metric of 299,792,458 m/s.",
+            "DNA strands inside a single standard human cell stretch approximately 2 meters long.",
+            "Water expands roughly 9% when transitioning volume density profiles into solid ice.",
+            "The planet Venus processes retrograde rotations slower than its sun revolution speeds."
+        ];
+        function generateFact() {
+            const idx = Math.floor(Math.random() * scienceFacts.length);
+            document.getElementById('fact-text').innerText = scienceFacts[idx];
+        }
+
+        // Interactive Biology Diagrams Implementation
+        function renderBioDiagram() {
+            const choice = document.getElementById('diagram-select').value;
+            const svgBox = document.getElementById('diagram-svg-container');
+            const labelBox = document.getElementById('diagram-labels-container');
+
+            if (choice === 'plant') {
+                svgBox.innerHTML = `
+                    <svg width="220" height="220" viewBox="0 0 100 100">
+                        <polygon points="10,20 90,10 95,70 40,95 5,60" fill="none" stroke="#2ecc71" stroke-width="4"/>
+                        <polygon points="15,23 85,15 90,67 40,90 10,58" fill="none" stroke="#27ae60" stroke-width="2"/>
+                        <circle cx="50" cy="50" r="12" fill="#3498db" opacity="0.8"/>
+                        <circle cx="52" cy="48" r="4" fill="#2980b9"/>
+                    </svg>`;
+                labelBox.innerHTML = `
+                    <div class="label-node" onclick="alert('Cell Wall: Rigid outermost layer protecting and supporting plant structure.')">🟢 Cell Wall (Outer Boundary)</div>
+                    <div class="label-node" onclick="alert('Nucleus: Houses the genetic chromosome maps control blueprints.')">🔵 Nucleus (Central Core)</div>
+                    <div class="label-node" onclick="alert('Chloroplast: Captures light radiation tracking chlorophyll systems.')">🌿 Chloroplasts (Energy Converters)</div>`;
+            } else {
+                svgBox.innerHTML = `
+                    <svg width="220" height="220" viewBox="0 0 100 100">
+                        <path d="M50,30 C20,0 0,40 50,90 C100,40 80,0 50,30 Z" fill="none" stroke="#e74c3c" stroke-width="5"/>
+                        <path d="M40,25 L40,10 M60,23 L60,5" stroke="#3498db" stroke-width="6" stroke-linecap="round"/>
+                    </svg>`;
+                labelBox.innerHTML = `
+                    <div class="label-node" onclick="alert('Aorta: Primary arterial trunk routing oxygen-rich fluid structures.')">🔵 Main Aorta Arch</div>
+                    <div class="label-node" onclick="alert('Ventricle Systems: Heavy muscle pump chambers providing physical propulsion.')">🔴 Ventricle Chambers</div>`;
+            }
+        }
+
+        // Experiment Mechanics
+        function runExperiment() {
+            const choice = document.getElementById('liquid-select').value;
+            const liquid = document.getElementById('beaker-liquid');
+            const feedback = document.getElementById('experiment-result');
+
+            if (choice === 'water') {
+                liquid.style.backgroundColor = "#3498db";
+                feedback.innerHTML = "Beaker liquid profiles read: Neutral pH 7 (Aqueous baseline).";
+            } else if (choice === 'acid') {
+                liquid.style.backgroundColor = "#e74c3c";
+                feedback.innerHTML = "Beaker liquid profiles read: Acidic pH 2 (High hydronium concentrations).";
+            } else if (choice === 'base') {
+                liquid.style.backgroundColor = "#9b59b6";
+                feedback.innerHTML = "Beaker liquid profiles read: Alkaline pH 12 (High hydroxyl concentrations).";
+            }
+            unlockBadge('badge-experiment');
+        }
+
+        // Quiz Engine Data & Mechanics
+        const quizQuestions = [
+            { q: "What component is structurally referenced as the powerhouse of a cell?", o: ["Nucleus", "Mitochondria", "Ribosome", "Chloroplast"], a: 1 },
+            { q: "What is the net dynamic calculation value of acceleration for objects in free fall on Earth?", o: ["9.8 m/s²", "5.4 m/s²", "12.0 m/s²", "3.1 m/s²"], a: 0 },
+            { q: "Which element configuration represents Table Salt base compositions?", o: ["H2O", "CO2", "NaCl", "C6H12O6"], a: 2 }
+        ];
+        let currentQuestionIdx = 0;
+        let runningScore = 0;
+
+        function renderQuizQuestion() {
+            const current = quizQuestions[currentQuestionIdx];
+            document.getElementById('quiz-question').innerText = current.q;
+            const optionsBox = document.getElementById('quiz-options');
+            optionsBox.innerHTML = "";
+            document.getElementById('quiz-next-btn').style.display = "none";
+            document.getElementById('quiz-summary').style.display = "none";
+
+            current.o.forEach((opt, index) => {
+                const item = document.createElement('div');
+                item.className = "quiz-option";
+                item.innerText = opt;
+                item.onclick = () => processQuizSelection(index, item);
+                optionsBox.appendChild(item);
+            });
+        }
+
+        function processQuizSelection(selectedIndex, element) {
+            const current = quizQuestions[currentQuestionIdx];
+            const options = document.getElementById('quiz-options').children;
+            
+            // Freeze option selection states
+            for (let opt of options) { opt.style.pointerEvents = "none"; }
+
+            if (selectedIndex === current.a) {
+                element.style.background = "#d1fae5";
+                element.style.borderColor = "#10b981";
+                runningScore++;
+            } else {
+                element.style.background = "#fee2e2";
+                element.style.borderColor = "#ef4444";
+                options[current.a].style.background = "#d1fae5";
+            }
+            document.getElementById('quiz-next-btn').style.display = "inline-block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < quizQuestions.length) {
+                renderQuizQuestion();
+            } else {
+                // Show final assessment summary
+                document.getElementById('quiz-options').innerHTML = "";
+                document.getElementById('quiz-question').innerText = "Quiz Completed! 🏁";
+                document.getElementById('quiz-next-btn').style.display = "none";
+                
+                const percent = Math.round((runningScore / quizQuestions.length) * 100);
+                const summary = document.getElementById('quiz-summary');
+                summary.style.display = "block";
+                summary.innerHTML = `Final Score Metric: ${runningScore}/${quizQuestions.length} (${percent}%)<br>` + 
+                                    (percent >= 70 ? "🏆 Rank Awarded: Science Master!" : "🔬 Rank Awarded: Apprentice Researcher.");
+                
+                if (percent === 100) unlockBadge('badge-quiz');
+            }
+        }
+
+        // Student Note Storage System Engine
+        function saveNotes() {
+            const data = document.getElementById('notepad').value;
+            localStorage.setItem('science_lab_notes', data);
+            const status = document.getElementById('notes-feedback');
+            status.innerText = "✅ Entry records synchronized with LocalStorage successfully.";
+            setTimeout(() => status.innerText = "", 3000);
+        }
+
+        function clearNotes() {
+            if (confirm("Purge all recorded notebook logs?")) {
+                document.getElementById('notepad').value = "";
+                localStorage.removeItem('science_lab_notes');
+            }
+        }
+
+        // Initializer Hook setups
+        window.onload = function() {
+            togglePhysicsCalc();
+            renderBioDiagram();
+            renderQuizQuestion();
+            // Restoring notes cache
+            const cache = localStorage.getItem('science_lab_notes');
+            if (cache) document.getElementById('notepad').value = cache;
+        };
+    </script>
+</body>
+</html>
